@@ -104,3 +104,162 @@ open("app/src/main/res/drawable/nav_bg.xml","w").write(f'<?xml version="1.0" enc
 open("app/src/main/res/drawable/card_bg.xml","w").write(f'<?xml version="1.0" encoding="utf-8"?><selector xmlns:android="{ns}"><item android:state_focused="true"><shape><solid android:color="#1E293B"/><stroke android:width="3dp" android:color="#00E5FF"/><corners android:radius="16dp"/></shape></item><item><shape><solid android:color="#131826"/><corners android:radius="16dp"/></shape></item></selector>')
 open("app/src/main/res/drawable/badge_bg.xml","w").write(f'<?xml version="1.0" encoding="utf-8"?><shape xmlns:android="{ns}"><solid android:color="#CC0B0E17"/><corners android:radius="8dp"/></shape>')
 
+try:
+    urllib.request.urlretrieve("https://github.com", "app/src/main/jniLibs/arm64-v8a/libtorrserver.so")
+    urllib.request.urlretrieve("https://github.com", "app/src/main/jniLibs/armeabi-v7a/libtorrserver.so")
+except:
+    pass
+
+open("app/src/main/res/layout/activity_main.xml","w").write(f'<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#0B0E17" android:padding="14dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="12dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UZKINO" android:fontFamily="sans-serif-black" android:textColor="#00E5FF" android:textSize="22sp" android:letterSpacing="0.08" android:paddingEnd="14dp"/><HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none"><LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal"><TextView android:id="@+id/tabMovies" android:layout_width="wrap_content" android:layout_height="38dp" android:background="@drawable/nav_bg" android:fontFamily="sans-serif-medium" android:gravity="center" android:paddingHorizontal="16dp" android:text="Фильмлар" android:textColor="#FFFFFF" android:textSize="14sp" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/tabSeries" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/nav_bg" android:fontFamily="sans-serif-medium" android:gravity="center" android:paddingHorizontal="16dp" android:text="Сериаллар" android:textColor="#FFFFFF" android:textSize="14sp" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/tabCartoons" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/nav_bg" android:fontFamily="sans-serif-medium" android:gravity="center" android:paddingHorizontal="16dp" android:text="Мультфильм" android:textColor="#FFFFFF" android:textSize="14sp" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/tabIptv" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/nav_bg" android:fontFamily="sans-serif-medium" android:gravity="center" android:paddingHorizontal="16dp" android:text="IPTV" android:textColor="#FFFFFF" android:textSize="14sp" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/btnSearch" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/nav_bg" android:fontFamily="sans-serif-medium" android:gravity="center" android:paddingHorizontal="14dp" android:text="🔍" android:textColor="#FFFFFF" android:textSize="15sp" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/btnSettings" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/nav_bg" android:fontFamily="sans-serif-medium" android:gravity="center" android:paddingHorizontal="14dp" android:text="⚙️" android:textColor="#FFFFFF" android:textSize="15sp" android:focusable="true" android:clickable="true"/></LinearLayout></HorizontalScrollView></LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false"/></LinearLayout>')
+open("app/src/main/res/layout/item_movie.xml","w").write(f'<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" xmlns:app="{ap}" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="6dp" android:layout_margin="6dp" android:focusable="true" android:clickable="true"><androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="210dp" app:cardCornerRadius="12dp" app:cardBackgroundColor="#1E293B" app:cardElevation="0dp"><FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"><ImageView android:id="@+id/posterImage" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop"/><TextView android:id="@+id/ratingBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="6dp" android:background="@drawable/badge_bg" android:paddingHorizontal="6dp" android:paddingVertical="2dp" android:textColor="#FFD700" android:textSize="11sp" android:textStyle="bold"/></FrameLayout></androidx.cardview.widget.CardView><TextView android:id="@+id/titleText" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:paddingTop="6dp" android:paddingHorizontal="2dp"/><TextView android:id="@+id/yearText" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:textColor="#00E5FF" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:paddingHorizontal="2dp"/></LinearLayout>')
+
+open("app/src/main/java/com/uzkino/app/PlayerActivity.kt","w").write('''package com.uzkino.app
+import android.graphics.Color
+import android.os.*
+import android.view.*
+import android.webkit.*
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import com.bumptech.glide.Glide
+import kotlinx.coroutines.*
+import okhttp3.*
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.*
+
+class PlayerActivity:AppCompatActivity(){
+  private var pl:ExoPlayer?=null; private val hd=Handler(Looper.getMainLooper()); private lateinit var hud:TextView
+  private lateinit var sb:FrameLayout; private lateinit var si:ImageView; private lateinit var st:TextView; private lateinit var sc:TextView
+  private var ws=""; private val ps=mutableListOf<Pair<String,String>>(); private var ix=0
+  private val ct=object:Runnable{override fun run(){val t=SimpleDateFormat("HH:mm",Locale.getDefault()).format(Date());val s=if(ws.isNotEmpty())"$ws  |  $t"else t;hud.text=s;if(::sc.isInitialized)sc.text=s;hd.postDelayed(this,10000)}}
+  private val ss=Runnable{if(ps.isNotEmpty()){sb.visibility=View.VISIBLE;hd.post(rt)}}
+  private val rt=object:Runnable{override fun run(){if(sb.visibility==View.VISIBLE&&ps.isNotEmpty()){val it=ps[ix++%ps.size];Glide.with(this@PlayerActivity).load(it.first).into(si);st.text=it.second;hd.postDelayed(this,8000)}}}
+  private fun rst(){hd.removeCallbacks(ss);hd.removeCallbacks(rt);if(::sb.isInitialized)sb.visibility=View.GONE;hd.postDelayed(ss,300000L)}
+  override fun dispatchTouchEvent(e:MotionEvent?):Boolean{if(::sb.isInitialized&&sb.visibility==View.VISIBLE){rst();return true};rst();return super.dispatchTouchEvent(e)}
+  override fun dispatchKeyEvent(e:KeyEvent?):Boolean{if(::sb.isInitialized&&sb.visibility==View.VISIBLE){rst();return true};rst();return super.dispatchKeyEvent(e)}
+  override fun onCreate(b:Bundle?){
+    super.onCreate(b); window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+    val r=FrameLayout(this)
+    if(intent.getBooleanExtra("ISTV",false)){
+      val pv=PlayerView(this);r.addView(pv,FrameLayout.LayoutParams(-1,-1))
+      pl=ExoPlayer.Builder(this).build().also{pv.player=it;it.setMediaItem(MediaItem.fromUri(intent.getStringExtra("URL")?:""));it.addListener(object:Player.Listener{override fun onIsPlayingChanged(p:Boolean){if(p){hd.removeCallbacks(ss);hd.removeCallbacks(rt);sb.visibility=View.GONE}else rst()}});it.prepare();it.play()}
+    }else{
+      val w=WebView(this);r.addView(w,FrameLayout.LayoutParams(-1,-1))
+      w.settings.apply{javaScriptEnabled=true;domStorageEnabled=true;mediaPlaybackRequiresUserGesture=false;mixedContentMode=WebSettings.MIXED_CONTENT_ALWAYS_ALLOW}
+      w.webChromeClient=WebChromeClient();w.webViewClient=WebViewClient();w.loadUrl(Config.U3+intent.getIntExtra("ID",0));rst()
+    }
+    hud=TextView(this).apply{setTextColor(Color.parseColor("#00E5FF"));setBackgroundColor(Color.parseColor("#990B0E17"));textSize=15f;setPadding(24,12,24,12)}
+    r.addView(hud,FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.END).apply{setMargins(0,24,32,0)})
+    val tt=intent.getStringExtra("TITLE")?:""
+    if(tt.isNotEmpty()){val inf=TextView(this).apply{text=tt;setTextColor(Color.WHITE);setBackgroundColor(Color.parseColor("#990B0E17"));textSize=14f;setPadding(24,12,24,12)};r.addView(inf,FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.START).apply{setMargins(32,24,0,0)})}
+    sb=FrameLayout(this).apply{setBackgroundColor(Color.BLACK);visibility=View.GONE};si=ImageView(this).apply{scaleType=ImageView.ScaleType.CENTER_CROP};sb.addView(si,FrameLayout.LayoutParams(-1,-1));sb.addView(View(this).apply{setBackgroundColor(Color.parseColor("#66000000"))},FrameLayout.LayoutParams(-1,-1))
+    st=TextView(this).apply{setTextColor(Color.WHITE);textSize=24f;setPadding(40,0,40,40)};sb.addView(st,FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.START))
+open("app/src/main/java/com/uzkino/app/MainActivity.kt","w").write('''package com.uzkino.app
+import android.app.AlertDialog
+import android.content.*
+import android.content.res.Configuration
+import android.net.Uri
+import android.os.Bundle
+import android.view.*
+import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.*
+import com.bumptech.glide.Glide
+import kotlinx.coroutines.*
+import okhttp3.*
+import org.json.*
+import java.net.URLEncoder
+import java.util.*
+
+data class MediaItem(val id:Int,val title:String,val sub:String,val rating:String,val img:String,val streamUrl:String,val type:String)
+
+class MainActivity:AppCompatActivity(){
+  private val allItems=mutableListOf<MediaItem>()
+  private val shownItems=mutableListOf<MediaItem>()
+  private lateinit var adapter:MediaAdapter
+  private var isUz=true; private var curTab="movie"
+  private lateinit var tM:TextView; private lateinit var tS:TextView; private lateinit var tC:TextView; private lateinit var tI:TextView
+
+  private val pickFile=registerForActivityResult(ActivityResultContracts.GetContent()){uri:Uri?->
+    uri?.let{try{val t=contentResolver.openInputStream(it)?.bufferedReader()?.readText()?:"";if(t.isNotEmpty()){getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u",t).apply();if(curTab=="iptv")parseM3u(t)}}catch(_:Exception){}}
+  }
+
+  override fun onCreate(s:Bundle?){
+    super.onCreate(s); TorrManager.start(this); setContentView(R.layout.activity_main)
+    isUz=getSharedPreferences("uzkino",MODE_PRIVATE).getBoolean("uz",true)
+    val rv=findViewById<RecyclerView>(R.id.recyclerView)
+    rv.layoutManager=GridLayoutManager(this,if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE)5 else 2)
+    adapter=MediaAdapter(shownItems){it->if(it.type=="iptv")openP(it.id,it.title,it.streamUrl,true)else searchT(it)}
+    rv.adapter=adapter
+    tM=findViewById(R.id.tabMovies); tS=findViewById(R.id.tabSeries); tC=findViewById(R.id.tabCartoons); tI=findViewById(R.id.tabIptv)
+    tM.setOnClickListener{sel("movie")}; tS.setOnClickListener{sel("tv")}; tC.setOnClickListener{sel("cartoon")}; tI.setOnClickListener{sel("iptv")}
+    findViewById<TextView>(R.id.btnSearch).setOnClickListener{askSearch()}
+    findViewById<TextView>(R.id.btnSettings).setOnClickListener{askSettings()}
+    updLang(); sel("movie")
+  }
+  private fun updLang(){tM.text=if(isUz)"Фильмлар"else"Фильмы";tS.text=if(isUz)"Сериаллар"else"Сериалы";tC.text=if(isUz)"Мультфильм"else"Мультфильмы"}
+  private fun sel(t:String){
+    curTab=t
+    listOf(tM to "movie",tS to "tv",tC to "cartoon",tI to "iptv").forEach{(v,k)->v.isSelected=(k==t);v.setTextColor(if(k==t)0xFF0B0E17.toInt()else 0xFFFFFFFF.toInt())}
+    if(t=="iptv"){val sv=getSharedPreferences("uzkino",MODE_PRIVATE).getString("m3u","")?:"";if(sv.isNotEmpty())parseM3u(sv)else askSettings()}
+    else load(t,"")
+  }
+  private fun askSearch(){
+    val inp=EditText(this); AlertDialog.Builder(this).setTitle(if(isUz)"Қидирув"else"Поиск").setView(inp).setPositiveButton("OK"){_,_->
+      val q=inp.text.toString().trim()
+      if(curTab=="iptv"){shownItems.clear();shownItems.addAll(if(q.isEmpty())allItems else allItems.filter{it.title.contains(q,true)});adapter.notifyDataSetChanged()}
+      else load(curTab,q)
+    }.show()
+  }
+  private fun askSettings(){
+    val o=if(isUz)arrayOf("🌐 Тил: Ўзбек / Рус","📺 IPTV: M3U URL","📁 IPTV: M3U Файл")else arrayOf("🌐 Язык: Рус / Узб","📺 IPTV: M3U URL","📁 IPTV: M3U Файл")
+    AlertDialog.Builder(this).setTitle(if(isUz)"Созламалар"else"Настройки").setItems(o){_,w->
+      if(w==0){isUz=!isUz;getSharedPreferences("uzkino",MODE_PRIVATE).edit().putBoolean("uz",isUz).apply();updLang();sel(curTab)}
+      else if(w==1){val inp=EditText(this);AlertDialog.Builder(this).setTitle("URL").setView(inp).setPositiveButton("OK"){_,_->dlM3u(inp.text.toString().trim())}.show()}
+      else pickFile.launch("*/*")
+    }.show()
+  }
+  private fun openP(id:Int,t:String,u:String,tv:Boolean){startActivity(Intent(this,PlayerActivity::class.java).putExtra("ID",id).putExtra("TITLE",t).putExtra("URL",u).putExtra("ISTV",tv))}
+  private fun searchT(it:MediaItem){
+    Toast.makeText(this,"...",Toast.LENGTH_SHORT).show()
+    CoroutineScope(Dispatchers.IO).launch{
+      val ts=mutableListOf("▶ Онлайн плеер"); val ms=mutableListOf("")
+      try{
+        val obj=JSONObject(OkHttpClient().newCall(Request.Builder().url(Config.JP+URLEncoder.encode(it.title,"UTF-8")).build()).execute().body?.string()?:"{}")
+        val ks=obj.keys(); while(ks.hasNext()){val a=obj.optJSONArray(ks.next())?:continue;for(i in 0 until minOf(a.length(),8)){val o=a.getJSONObject(i);val m=o.optString("Magnet","");if(m.startsWith("magnet:")){ts.add("[${o.optString("Seeds","0")}▲] ${o.optString("Name","")}");ms.add(m)}}}
+      }catch(_:Exception){}
+      withContext(Dispatchers.Main){AlertDialog.Builder(this@MainActivity).setTitle(it.title).setItems(ts.toTypedArray()){_,w->if(w==0)openP(it.id,it.title,"",false)else openP(it.id,it.title,Config.TS+URLEncoder.encode(ms[w],"UTF-8")+"&index=1&play",true)}.show()}
+    }
+  }
+  private fun dlM3u(u:String){CoroutineScope(Dispatchers.IO).launch{try{val t=OkHttpClient().newCall(Request.Builder().url(u).build()).execute().body?.string()?:"";if(t.isNotEmpty()){getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u",t).apply();withContext(Dispatchers.Main){if(curTab=="iptv")parseM3u(t)}}}catch(_:Exception){}}}
+  private fun parseM3u(t:String){
+    val l=mutableListOf<MediaItem>();var n="TV"
+    for(ln in t.lines()){val s=ln.trim();if(s.startsWith("#EXTINF:"))n=s.substringAfterLast(",").trim()else if(s.startsWith("http")){l.add(MediaItem(0,n,"LIVE TV","LIVE","",s,"iptv"));n="TV"}}
+    allItems.clear();allItems.addAll(l);shownItems.clear();shownItems.addAll(l);adapter.notifyDataSetChanged()
+  }
+  private fun load(tp:String,q:String){
+    val lg=if(isUz)"uz-UZ"else"ru-RU"
+    val u=when{q.isNotEmpty()&&tp=="tv"->"${Config.U1}/search/tv?api_key=${Config.KEY}&language=$lg&query="+URLEncoder.encode(q,"UTF-8");q.isNotEmpty()->"${Config.U1}/search/movie?api_key=${Config.KEY}&language=$lg&query="+URLEncoder.encode(q,"UTF-8");tp=="tv"->"${Config.U1}/trending/tv/week?api_key=${Config.KEY}&language=$lg";tp=="cartoon"->"${Config.U1}/discover/movie?api_key=${Config.KEY}&language=$lg&with_genres=16&sort_by=popularity.desc";else->"${Config.U1}/trending/movie/week?api_key=${Config.KEY}&language=$lg"}
+    CoroutineScope(Dispatchers.IO).launch{
+      try{
+        val a=JSONObject(OkHttpClient().newCall(Request.Builder().url(u).build()).execute().body?.string()?:"{}").optJSONArray("results")?:return@launch
+        val l=mutableListOf<MediaItem>()
+        for(i in 0 until a.length()){val o=a.getJSONObject(i);val p=o.optString("poster_path","");val tt=o.optString("title",o.optString("name",""));val dt=o.optString("release_date",o.optString("first_air_date",""));val v=String.format(Locale.US,"%.1f",o.optDouble("vote_average",0.0));if(p.isNotEmpty()&&p!="null")l.add(MediaItem(o.getInt("id"),tt,if(dt.length>=4)dt.substring(0,4)else"","★ $v",Config.U2+p,"",tp))}
+        withContext(Dispatchers.Main){allItems.clear();allItems.addAll(l);shownItems.clear();shownItems.addAll(l);adapter.notifyDataSetChanged()}
+      }catch(_:Exception){}
+    }
+  }
+}
+class MediaAdapter(private val l:List<MediaItem>,private val c:(MediaItem)->Unit):RecyclerView.Adapter<MediaAdapter.VH>(){
+  class VH(v:View):RecyclerView.ViewHolder(v){val p:ImageView=v.findViewById(R.id.posterImage);val r:TextView=v.findViewById(R.id.ratingBadge);val t:TextView=v.findViewById(R.id.titleText);val y:TextView=v.findViewById(R.id.yearText)}
+  override fun onCreateViewHolder(p:ViewGroup,t:Int)=VH(LayoutInflater.from(p.context).inflate(R.layout.item_movie,p,false))
+  override fun onBindViewHolder(h:VH,i:Int){val m=l[i];h.t.text=m.title;h.y.text=m.sub;h.r.text=m.rating;if(m.img.isNotEmpty())Glide.with(h.itemView).load(m.img).into(h.p)else h.p.setImageResource(R.drawable.ic_uzkino);h.itemView.setOnFocusChangeListener{v,f->v.animate().scaleX(if(f)1.06f else 1f).scaleY(if(f)1.06f else 1f).setDuration(150).start()};h.itemView.setOnClickListener{c(m)}}
+  override fun getItemCount()=l.size
+}''')
+os.system("curl -Ls https://github.com" + "/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm64 -o app/src/main/jniLibs/arm64-v8a/libtorrserver.so")
+os.system("curl -Ls https://github.com" + "/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm7 -o app/src/main/jniLibs/armeabi-v7a/libtorrserver.so")
