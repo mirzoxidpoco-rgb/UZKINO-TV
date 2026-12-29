@@ -9,230 +9,120 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Create Android Project
+      - name: Generate Project
         run: |
-          mkdir -p app/src/main/java/com/uzkino/app
-          mkdir -p app/src/main/res/drawable
-          mkdir -p app/src/main/res/layout
+          python3 -c '
+          import os
+          k = "235e9d68690d15fb7e663fff41f87b9d"
+          x = "http://" + "https://android.com"
+          u1 = "https://" + "api.themoviedb.org/3"
+          u2 = "https://" + "image.tmdb.org/t/p/w500"
+          u3 = "https://" + "vidsrc.xyz/embed/movie/"
 
-          cat << 'EOF' > settings.gradle
-          pluginManagement {
-              repositories { google(); mavenCentral(); gradlePluginPortal() }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories { google(); mavenCentral() }
-          }
-          rootProject.name = "UzKino"
-          include ':app'
-          EOF
+          os.makedirs("app/src/main/java/com/uzkino/app", exist_ok=True)
+          os.makedirs("app/src/main/res/drawable", exist_ok=True)
+          os.makedirs("app/src/main/res/layout", exist_ok=True)
 
-          cat << 'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.2.2' apply false
-              id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
-          }
-          EOF
+          open("settings.gradle", "w").write("pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = \"UzKino\"\ninclude \":app\"\n")
+          open("build.gradle", "w").write("plugins { id \"com.android.application\" version \"8.2.2\" apply false; id \"org.jetbrains.kotlin.android\" version \"1.9.22\" apply false }\n")
+          open("gradle.properties", "w").write("org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n")
+          open("app/build.gradle", "w").write("plugins { id \"com.android.application\"; id \"org.jetbrains.kotlin.android\" }\nandroid { namespace \"com.uzkino.app\"; compileSdk 34; defaultConfig { applicationId \"com.uzkino.app\"; minSdk 21; targetSdk 34; versionCode 1; versionName \"1.0\" }; buildTypes { release { minifyEnabled false } }; compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }; kotlinOptions { jvmTarget = \"1.8\" } }\ndependencies { implementation \"androidx.core:core-ktx:1.12.0\"; implementation \"androidx.appcompat:appcompat:1.6.1\"; implementation \"com.google.android.material:material:1.11.0\"; implementation \"androidx.recyclerview:recyclerview:1.3.2\"; implementation \"com.github.bumptech.glide:glide:4.16.0\"; implementation \"com.squareup.okhttp3:okhttp:4.12.0\"; implementation \"org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3\" }\n")
 
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          kotlin.code.style=official
-          EOF
-
-          cat << 'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application'
-              id 'org.jetbrains.kotlin.android'
-          }
-          android {
-              namespace 'com.uzkino.app'
-              compileSdk 34
-              defaultConfig {
-                  applicationId "com.uzkino.app"
-                  minSdk 21
-                  targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
-              }
-              buildTypes {
-                  release {
-                      minifyEnabled false
-                  }
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_1_8
-                  targetCompatibility JavaVersion.VERSION_1_8
-              }
-              kotlinOptions { jvmTarget = '1.8' }
-          }
-          dependencies {
-              implementation 'androidx.core:core-ktx:1.12.0'
-              implementation 'androidx.appcompat:appcompat:1.6.1'
-              implementation 'com.google.android.material:material:1.11.0'
-              implementation 'androidx.recyclerview:recyclerview:1.3.2'
-              implementation 'com.github.bumptech.glide:glide:4.16.0'
-              implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-              implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
-          }
-          EOF
-
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          open("app/src/main/AndroidManifest.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{x}">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-feature android:name="android.software.leanback" android:required="false" />
               <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-              <application
-                  android:allowBackup="true"
-                  android:label="UzKino"
-                  android:theme="@style/Theme.AppCompat.NoActionBar"
-                  android:usesCleartextTraffic="true">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:configChanges="orientation|screenSize|keyboardHidden">
+              <application android:allowBackup="true" android:label="UzKino" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true">
+                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                           <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                       </intent-filter>
                   </activity>
-                  <activity
-                      android:name=".PlayerActivity"
-                      android:exported="false"
-                      android:screenOrientation="sensorLandscape"
-                      android:configChanges="orientation|screenSize|keyboardHidden" />
+                  <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden" />
               </application>
-          </manifest>
-          EOF
+          </manifest>""")
 
-          cat << 'EOF' > app/src/main/res/drawable/card_bg.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <selector xmlns:android="http://android.com">
-              <item android:state_focused="true">
-                  <shape android:shape="rectangle">
-                      <solid android:color="#252836"/>
-                      <stroke android:width="3dp" android:color="#00E5FF"/>
-                      <corners android:radius="12dp"/>
-                  </shape>
-              </item>
-              <item>
-                  <shape android:shape="rectangle">
-                      <solid android:color="#1A1D29"/>
-                      <corners android:radius="12dp"/>
-                  </shape>
-              </item>
-          </selector>
-          EOF
+          open("app/src/main/res/drawable/card_bg.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="{x}">
+              <item android:state_focused="true"><shape android:shape="rectangle"><solid android:color="#252836"/><stroke android:width="3dp" android:color="#00E5FF"/><corners android:radius="12dp"/></shape></item>
+              <item><shape android:shape="rectangle"><solid android:color="#1A1D29"/><corners android:radius="12dp"/></shape></item>
+          </selector>""")
 
-          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://android.com"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:orientation="vertical"
-              android:background="#0F111A"
-              android:padding="12dp">
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:orientation="horizontal"
-                  android:gravity="center_vertical"
-                  android:paddingBottom="10dp">
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="UZKINO"
-                      android:textColor="#00E5FF"
-                      android:textSize="22sp"
-                      android:textStyle="bold"
-                      android:paddingEnd="16dp"/>
-                  <EditText
-                      android:id="@+id/searchInput"
-                      android:layout_width="0dp"
-                      android:layout_height="44dp"
-                      android:layout_weight="1"
-                      android:background="@drawable/card_bg"
-                      android:hint="Кино қидириш..."
-                      android:textColor="#FFFFFF"
-                      android:textColorHint="#888888"
-                      android:paddingHorizontal="14dp"
-                      android:singleLine="true"
-                      android:imeOptions="actionSearch"/>
+          open("app/src/main/res/layout/activity_main.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="{x}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#0F111A" android:padding="12dp">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="10dp">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UZKINO" android:textColor="#00E5FF" android:textSize="22sp" android:textStyle="bold" android:paddingEnd="16dp"/>
+                  <EditText android:id="@+id/searchInput" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/card_bg" android:hint="Кино қидириш..." android:textColor="#FFFFFF" android:textColorHint="#888888" android:paddingHorizontal="14dp" android:singleLine="true" android:imeOptions="actionSearch"/>
               </LinearLayout>
-              <androidx.recyclerview.widget.RecyclerView
-                  android:id="@+id/recyclerView"
-                  android:layout_width="match_parent"
-                  android:layout_height="match_parent"/>
-          </LinearLayout>
-          EOF
+              <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="match_parent"/>
+          </LinearLayout>""")
 
-          cat << 'EOF' > app/src/main/res/layout/item_movie.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://android.com"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:orientation="vertical"
-              android:background="@drawable/card_bg"
-              android:padding="6dp"
-              android:layout_margin="6dp"
-              android:focusable="true"
-              android:clickable="true">
-              <ImageView
-                  android:id="@+id/posterImage"
-                  android:layout_width="match_parent"
-                  android:layout_height="210dp"
-                  android:scaleType="centerCrop"
-                  android:background="#252836"/>
-              <TextView
-                  android:id="@+id/titleText"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:textColor="#FFFFFF"
-                  android:textSize="14sp"
-                  android:textStyle="bold"
-                  android:maxLines="1"
-                  android:ellipsize="end"
-                  android:paddingTop="6dp"/>
-              <TextView
-                  android:id="@+id/yearText"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:textColor="#00E5FF"
-                  android:textSize="12sp"/>
-          </LinearLayout>
-          EOF
+          open("app/src/main/res/layout/item_movie.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="{x}" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="6dp" android:layout_margin="6dp" android:focusable="true" android:clickable="true">
+              <ImageView android:id="@+id/posterImage" android:layout_width="match_parent" android:layout_height="210dp" android:scaleType="centerCrop" android:background="#252836"/>
+              <TextView android:id="@+id/titleText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:paddingTop="6dp"/>
+              <TextView android:id="@+id/yearText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#00E5FF" android:textSize="12sp"/>
+          </LinearLayout>""")
 
-          cat << 'EOF' > app/src/main/java/com/uzkino/app/MainActivity.kt
-          package com.uzkino.app
-
+          open("app/src/main/java/com/uzkino/app/MainActivity.kt", "w").write(f"""package com.uzkino.app
           import android.content.Intent
           import android.content.res.Configuration
           import android.os.Bundle
-          import android.view.LayoutInflater
-          import android.view.View
-          import android.view.ViewGroup
+          import android.view.*
           import android.view.inputmethod.EditorInfo
-          import android.widget.EditText
-          import android.widget.ImageView
-          import android.widget.TextView
+          import android.widget.*
           import androidx.appcompat.app.AppCompatActivity
-          import androidx.recyclerview.widget.GridLayoutManager
-          import androidx.recyclerview.widget.RecyclerView
+          import androidx.recyclerview.widget.*
           import com.bumptech.glide.Glide
           import kotlinx.coroutines.*
-          import okhttp3.OkHttpClient
-          import okhttp3.Request
+          import okhttp3.*
           import org.json.JSONObject
           import java.net.URLEncoder
 
           data class Movie(val id: Int, val title: String, val year: String, val poster: String)
 
-          class MainActivity : AppCompatActivity() {
-              private val apiKey = "235e9d68690d15fb7e663fff41f87b9d"
+          class MainActivity : AppCompatActivity() {{
+              private val apiKey = "{k}"
+              private val baseUrl = "{u1}"
+              private val imgBase = "{u2}"
               private val client = OkHttpClient()
               private val movies = mutableListOf<Movie>()
               private lateinit var adapter: MovieAdapter
 
-              override fun onCreate(savedInstanceState: Bundle?) {
+              override fun onCreate(savedInstanceState: Bundle?) {{
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  val spanCount = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 5 else 2
+                  val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
+                  recyclerView.layoutManager = GridLayoutManager(this, spanCount)
+                  adapter = MovieAdapter(movies) {{ movie ->
+                      val intent = Intent(this, PlayerActivity::class.java)
+                      intent.putExtra("MOVIE_ID", movie.id)
+                      startActivity(intent)
+                  }}
+                  recyclerView.adapter = adapter
+                  findViewById<EditText>(R.id.searchInput).setOnEditorActionListener {{ v, actionId, _ ->
+                      if (actionId == EditorInfo.IME_ACTION_SEARCH) {{
+                          val q = v.text.toString().trim()
+                          if (q.isNotEmpty()) fetch("$baseUrl/search/movie?api_key=$apiKey&language=ru-RU&query=" + URLEncoder.encode(q, "UTF-8"))
+                          else fetch("$baseUrl/trending/movie/week?api_key=$apiKey&language=ru-RU")
+                          true
+                      }} else false
+                  }}
+                  fetch("$baseUrl/trending/movie/week?api_key=$apiKey&language=ru-RU")
+              }}
+
+              private fun fetch(url: String) {{
+                  CoroutineScope(Dispatchers.IO).launch {{
+                      try {{
+                          val res = client.newCall(Request.Builder().url(url).build()).execute()
+                          val arr = JSONObject(res.body?.string() ?: "{{}}").optJSONArray("results") ?: return@launch
+                          val list = mutableListOf<Movie>()
+                          for (i in 0 until arr.length()) {{
+                              val o = arr.getJSONObject(i)
+                              val p = o.optString("poster_path", "")
+                              if (p.isNotEmpty() && p != "null") list.add(Movie(o.getInt("id"), o.optString("title", "Кино"), o.optString("release_date", "").take(4), "$imgBase$p"))
+                          }}
