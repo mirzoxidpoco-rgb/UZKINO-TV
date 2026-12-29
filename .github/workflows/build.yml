@@ -208,3 +208,228 @@ jobs:
             private fun downloadM3u(url:String){
               CoroutineScope(Dispatchers.IO).launch{
                 try{
+          EOF
+          cat << 'EOF' > app/src/main/java/com/uzkino/app/MainActivity.kt
+          package com.uzkino.app
+          import android.app.AlertDialog
+          import android.content.*
+          import android.content.res.Configuration
+          import android.net.Uri
+          import android.os.Bundle
+          import android.view.*
+          import android.view.inputmethod.EditorInfo
+          import android.widget.*
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.recyclerview.widget.*
+          import com.bumptech.glide.Glide
+          import kotlinx.coroutines.*
+          import okhttp3.*
+          import org.json.*
+          import java.net.URLEncoder
+
+          data class MediaItem(val id:Int, val title:String, val origTitle:String, val sub:String, val img:String, val streamUrl:String, val isTv:Boolean)
+
+          class MainActivity:AppCompatActivity(){
+            private val apiKey = "235e9d68690d15fb7e663fff41f87b9d"
+            private val u1 = "https://api." + "themoviedb.org/3"
+            private val u2 = "https://image." + "tmdb.org/t/p/w500"
+            private val jp = "https://jacred." + "xyz/api/v1.0/torrents?search="
+            private val tsBase = "http://127.0." + "0.1:8090/stream?link="
+            private val allItems = mutableListOf<MediaItem>()
+            private val shownItems = mutableListOf<MediaItem>()
+            private lateinit var adapter:MediaAdapter
+            private var isUz = true
+            private var isIptv = false
+
+            private val pickFile = registerForActivityResult(ActivityResultContracts.GetContent()){ uri:Uri? ->
+              uri?.let{
+                try{
+                  val text = contentResolver.openInputStream(it)?.bufferedReader()?.readText() ?: ""
+                  if(text.isNotEmpty()){ getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u_data",text).apply(); parseM3u(text) }
+                }catch(_:Exception){}
+              }
+            }
+
+            override fun onCreate(s:Bundle?){
+              super.onCreate(s)
+              TorrManager.start(this)
+              setContentView(R.layout.activity_main)
+              val rv = findViewById<RecyclerView>(R.id.recyclerView)
+              rv.layoutManager = GridLayoutManager(this, if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE) 5 else 2)
+              adapter = MediaAdapter(shownItems){ item ->
+                if(item.isTv) openPlayer(item.id, item.title, item.sub, item.streamUrl, true)
+                else searchTorrents(item)
+              }
+              rv.adapter = adapter
+              val tabMovies = findViewById<TextView>(R.id.tabMovies)
+              val tabIptv = findViewById<TextView>(R.id.tabIptv)
+              val btnPlaylist = findViewById<TextView>(R.id.btnPlaylist)
+              val search = findViewById<EditText>(R.id.searchInput)
+              val langBtn = findViewById<TextView>(R.id.langBtn)
+
+              tabMovies.setOnClickListener{
+                isIptv = false; tabMovies.setTextColor(0xFF00E5FF.toInt()); tabIptv.setTextColor(0xFFFFFFFF.toInt()); btnPlaylist.visibility = View.GONE
+                loadMovies(search.text.toString().trim())
+              }
+              tabIptv.setOnClickListener{
+                isIptv = true; tabIptv.setTextColor(0xFF00E5FF.toInt()); tabMovies.setTextColor(0xFFFFFFFF.toInt()); btnPlaylist.visibility = View.VISIBLE
+                val saved = getSharedPreferences("uzkino",MODE_PRIVATE).getString("m3u_data","") ?: ""
+                if(saved.isNotEmpty()) parseM3u(saved) else showPlaylistDialog()
+              }
+              btnPlaylist.setOnClickListener{ showPlaylistDialog() }
+              langBtn.setOnClickListener{
+                isUz = !isUz; langBtn.text = if(isUz) "UZ" else "RU"; tabMovies.text = if(isUz) "Кино" else "Фильмы"; search.hint = if(isUz) "Қидириш..." else "Поиск..."
+                if(!isIptv) loadMovies(search.text.toString().trim())
+              }
+              search.setOnEditorActionListener{ v, id, _ ->
+                if(id==EditorInfo.IME_ACTION_SEARCH){
+                  val q = v.text.toString().trim()
+                  if(isIptv){ shownItems.clear(); shownItems.addAll(if(q.isEmpty()) allItems else allItems.filter{ it.title.contains(q,true) }); adapter.notifyDataSetChanged() }
+                  else loadMovies(q)
+                  true
+                } else false
+              }
+              loadMovies("")
+            }
+          EOF
+          cat << 'EOF' >> app/src/main/java/com/uzkino/app/MainActivity.kt
+            private fun openPlayer(id:Int, title:String, epg:String, url:String, isStream:Boolean){
+              startActivity(Intent(this,PlayerActivity::class.java).putExtra("ID",id).putExtra("TITLE",title).putExtra("EPG",epg).putExtra("URL",url).putExtra("ISTV",isStream))
+            }
+            private fun searchTorrents(item:MediaItem){
+              Toast.makeText(this, if(isUz) "Торрентлар қидирилмоқда..." else "Поиск торрентов...", Toast.LENGTH_SHORT).show()
+              CoroutineScope(Dispatchers.IO).launch{
+                val titles = mutableListOf<String>(); val magnets = mutableListOf<String>()
+                titles.add(if(isUz) "▶ Онлайн сервер (Тезкор)" else "▶ Онлайн сервер (Быстрый)"); magnets.add("")
+                try{
+                  val q = URLEncoder.encode(item.origTitle.ifEmpty{ item.title }, "UTF-8")
+                  val arr = JSONObject(OkHttpClient().newCall(Request.Builder().url(jp + q).build()).execute().body?.string() ?: "{}").optJSONArray("Results") ?: JSONArray()
+                  for(i in 0 until minOf(arr.length(), 15)){
+                    val o = arr.getJSONObject(i); val mag = o.optString("MagnetUri","")
+                    if(mag.startsWith("magnet:")){ titles.add("[${o.optInt("Seeders",0)}▲] ${o.optString("Title","")}"); magnets.add(mag) }
+                  }
+                }catch(_:Exception){}
+                withContext(Dispatchers.Main){
+                  AlertDialog.Builder(this@MainActivity).setTitle(item.title).setItems(titles.toTypedArray()){ _, w ->
+                    if(w == 0) openPlayer(item.id, item.title, item.sub, "", false)
+                    else openPlayer(item.id, item.title, "TorrServer 4K", tsBase + URLEncoder.encode(magnets[w], "UTF-8") + "&index=1&play", true)
+                  }.show()
+                }
+              }
+            }
+            private fun showPlaylistDialog(){
+              val opts = arrayOf("1. M3U URL", "2. M3U File")
+              AlertDialog.Builder(this).setTitle("IPTV").setItems(opts){ _, w ->
+                if(w==0){ val inp = EditText(this); AlertDialog.Builder(this).setTitle("URL").setView(inp).setPositiveButton("OK"){ _, _ -> downloadM3u(inp.text.toString().trim()) }.show() }
+                else pickFile.launch("*/*")
+              }.show()
+            }
+            private fun downloadM3u(url:String){
+              CoroutineScope(Dispatchers.IO).launch{
+                try{ val text = OkHttpClient().newCall(Request.Builder().url(url).build()).execute().body?.string() ?: ""; if(text.isNotEmpty()){ getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u_data",text).apply(); withContext(Dispatchers.Main){ parseM3u(text) } } }catch(_:Exception){}
+              }
+            }
+            private fun parseM3u(text:String){
+              val list = mutableListOf<MediaItem>(); var name="TV"
+              for(line in text.lines()){
+                val l = line.trim()
+                if(l.startsWith("#EXTINF:")) name = l.substringAfterLast(",").trim()
+                else if(l.startsWith("http")){ list.add(MediaItem(0, name, name, "LIVE TV", "", l, true)); name="TV" }
+              }
+              allItems.clear(); allItems.addAll(list); shownItems.clear(); shownItems.addAll(list); adapter.notifyDataSetChanged()
+            }
+            private fun loadMovies(q:String){
+              val lang = if(isUz) "uz-UZ" else "ru-RU"
+              val url = if(q.isNotEmpty()) "$u1/search/movie?api_key=$apiKey&language=$lang&query=" + URLEncoder.encode(q,"UTF-8") else "$u1/trending/movie/week?api_key=$apiKey&language=$lang"
+              CoroutineScope(Dispatchers.IO).launch{
+                try{
+                  val arr = JSONObject(OkHttpClient().newCall(Request.Builder().url(url).build()).execute().body?.string() ?: "{}").optJSONArray("results") ?: return@launch
+                  val list = mutableListOf<MediaItem>()
+                  for(i in 0 until arr.length()){
+                    val o = arr.getJSONObject(i); val p = o.optString("poster_path",""); val dt = o.optString("release_date","")
+                    if(p.isNotEmpty() && p!="null") list.add(MediaItem(o.getInt("id"), o.optString("title",""), o.optString("original_title",""), if(dt.length>=4) dt.substring(0,4) else "", u2+p, "", false))
+                  }
+                  withContext(Dispatchers.Main){ allItems.clear(); allItems.addAll(list); shownItems.clear(); shownItems.addAll(list); adapter.notifyDataSetChanged() }
+                }catch(_:Exception){}
+              }
+            }
+          }
+          class MediaAdapter(private val list:List<MediaItem>,private val click:(MediaItem)->Unit):RecyclerView.Adapter<MediaAdapter.VH>(){
+            class VH(v:View):RecyclerView.ViewHolder(v){ val p:ImageView=v.findViewById(R.id.posterImage); val t:TextView=v.findViewById(R.id.titleText); val y:TextView=v.findViewById(R.id.yearText) }
+            override fun onCreateViewHolder(p:ViewGroup,t:Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_movie,p,false))
+            override fun onBindViewHolder(h:VH,i:Int){ val m=list[i]; h.t.text=m.title; h.y.text=m.sub; if(m.img.isNotEmpty()) Glide.with(h.itemView).load(m.img).into(h.p) else h.p.setImageResource(R.drawable.ic_uzkino); h.itemView.setOnClickListener{click(m)} }
+            override fun getItemCount() = list.size
+          }
+          EOF
+          cat << 'EOF' > app/src/main/java/com/uzkino/app/PlayerActivity.kt
+          package com.uzkino.app
+          import android.graphics.Color
+          import android.os.*
+          import android.view.*
+          import android.webkit.*
+          import android.widget.*
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.media3.common.*
+          import androidx.media3.exoplayer.ExoPlayer
+          import androidx.media3.ui.PlayerView
+          import com.bumptech.glide.Glide
+          import kotlinx.coroutines.*
+          import okhttp3.*
+          import org.json.JSONObject
+          import java.text.SimpleDateFormat
+          import java.util.*
+
+          class PlayerActivity:AppCompatActivity(){
+            private var player:ExoPlayer? = null
+            private val handler = Handler(Looper.getMainLooper())
+            private lateinit var hudText:TextView
+            private lateinit var saverBox:FrameLayout
+            private lateinit var saverImg:ImageView
+            private lateinit var saverTitle:TextView
+            private lateinit var saverClock:TextView
+            private var weatherStr = ""
+            private val posters = mutableListOf<Pair<String,String>>()
+            private var posterIdx = 0
+
+            private val clockTask = object : Runnable {
+              override fun run() {
+                val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                val txt = if(weatherStr.isNotEmpty()) "$weatherStr  |  $time" else time
+                hudText.text = txt
+                if(::saverClock.isInitialized) saverClock.text = txt
+                handler.postDelayed(this, 10000)
+              }
+            }
+            private val startSaver = Runnable { if(posters.isNotEmpty()){ saverBox.visibility = View.VISIBLE; handler.post(rotatePoster) } }
+            private val rotatePoster = object : Runnable {
+              override fun run() {
+                if(saverBox.visibility == View.VISIBLE && posters.isNotEmpty()){
+                  val item = posters[posterIdx++ % posters.size]
+                  Glide.with(this@PlayerActivity).load(item.first).into(saverImg)
+                  saverTitle.text = item.second
+                  handler.postDelayed(this, 8000)
+                }
+              }
+            }
+            private fun resetIdle(){ handler.removeCallbacks(startSaver); handler.removeCallbacks(rotatePoster); if(::saverBox.isInitialized) saverBox.visibility = View.GONE; handler.postDelayed(startSaver, 300000L) }
+            override fun dispatchTouchEvent(ev: MotionEvent?): Boolean { if(::saverBox.isInitialized && saverBox.visibility == View.VISIBLE){ resetIdle(); return true }; resetIdle(); return super.dispatchTouchEvent(ev) }
+            override fun dispatchKeyEvent(ev: KeyEvent?): Boolean { if(::saverBox.isInitialized && saverBox.visibility == View.VISIBLE){ resetIdle(); return true }; resetIdle(); return super.dispatchKeyEvent(ev) }
+
+            override fun onCreate(s:Bundle?){
+              super.onCreate(s)
+              window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+              val root = FrameLayout(this)
+              if(intent.getBooleanExtra("ISTV",false)){
+                val pv = PlayerView(this); root.addView(pv, FrameLayout.LayoutParams(-1, -1))
+                player = ExoPlayer.Builder(this).build().also{
+                  pv.player = it; it.setMediaItem(MediaItem.fromUri(intent.getStringExtra("URL") ?: ""))
+                  it.addListener(object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) { if(isPlaying){ handler.removeCallbacks(startSaver); handler.removeCallbacks(rotatePoster); saverBox.visibility = View.GONE } else resetIdle() }
+                  })
+                  it.prepare(); it.play()
+                }
+              } else {
+                val w = WebView(this); root.addView(w, FrameLayout.LayoutParams(-1, -1))
+                w.settings.apply{ javaScriptEnabled=true; domStorageEnabled=true; mediaPlaybackRequiresUserGesture=false; mixedContentMode=WebSettings.MIXED_CONTENT_ALWAYS_ALLOW }
+                w.webChromeClient = WebChromeClient(); w.webViewClient = WebViewClient()
