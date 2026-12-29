@@ -433,6 +433,114 @@ jobs:
                 val w = WebView(this); root.addView(w, FrameLayout.LayoutParams(-1, -1))
                 w.settings.apply{ javaScriptEnabled=true; domStorageEnabled=true; mediaPlaybackRequiresUserGesture=false; mixedContentMode=WebSettings.MIXED_CONTENT_ALWAYS_ALLOW }
                 w.webChromeClient = WebChromeClient(); w.webViewClient = WebViewClient()
+      - name: Fix Player
+        run: |
+          cat << 'EOF' > app/src/main/java/com/uzkino/app/PlayerActivity.kt
+          package com.uzkino.app
+          import android.graphics.Color
+          import android.os.*
+          import android.view.*
+          import android.webkit.*
+          import android.widget.*
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.media3.common.MediaItem
+          import androidx.media3.common.Player
+          import androidx.media3.exoplayer.ExoPlayer
+          import androidx.media3.ui.PlayerView
+          import com.bumptech.glide.Glide
+          import kotlinx.coroutines.*
+          import okhttp3.*
+          import org.json.JSONObject
+          import java.text.SimpleDateFormat
+          import java.util.*
+
+          class PlayerActivity:AppCompatActivity(){
+            private var player:ExoPlayer? = null
+            private val handler = Handler(Looper.getMainLooper())
+            private lateinit var hudText:TextView
+            private lateinit var saverBox:FrameLayout
+            private lateinit var saverImg:ImageView
+            private lateinit var saverTitle:TextView
+            private lateinit var saverClock:TextView
+            private var weatherStr = ""
+            private val posters = mutableListOf<Pair<String,String>>()
+            private var idx = 0
+
+            private val clockTask = object : Runnable {
+              override fun run() {
+                val t = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                val s = if(weatherStr.isNotEmpty()) "$weatherStr | $t" else t
+                hudText.text = s
+                if(::saverClock.isInitialized) saverClock.text = s
+                handler.postDelayed(this, 10000)
+              }
+            }
+            private val startSaver = Runnable { if(posters.isNotEmpty()){ saverBox.visibility = View.VISIBLE; handler.post(rot) } }
+            private val rot = object : Runnable {
+              override fun run() {
+                if(saverBox.visibility == View.VISIBLE && posters.isNotEmpty()){
+                  val it = posters[idx++ % posters.size]
+                  Glide.with(this@PlayerActivity).load(it.first).into(saverImg)
+                  saverTitle.text = it.second
+                  handler.postDelayed(this, 8000)
+                }
+              }
+            }
+            private fun reset(){ handler.removeCallbacks(startSaver); handler.removeCallbacks(rot); if(::saverBox.isInitialized) saverBox.visibility = View.GONE; handler.postDelayed(startSaver, 300000L) }
+            override fun dispatchTouchEvent(ev: MotionEvent?): Boolean { if(::saverBox.isInitialized && saverBox.visibility == View.VISIBLE){ reset(); return true }; reset(); return super.dispatchTouchEvent(ev) }
+            override fun dispatchKeyEvent(ev: KeyEvent?): Boolean { if(::saverBox.isInitialized && saverBox.visibility == View.VISIBLE){ reset(); return true }; reset(); return super.dispatchKeyEvent(ev) }
+
+            override fun onCreate(b:Bundle?){
+              super.onCreate(b)
+              window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+              val root = FrameLayout(this)
+              if(intent.getBooleanExtra("ISTV",false)){
+                val pv = PlayerView(this); root.addView(pv, FrameLayout.LayoutParams(-1,-1))
+                player = ExoPlayer.Builder(this).build().also{
+                  pv.player = it; it.setMediaItem(MediaItem.fromUri(intent.getStringExtra("URL") ?: ""))
+                  it.addListener(object : Player.Listener { override fun onIsPlayingChanged(p: Boolean) { if(p){ handler.removeCallbacks(startSaver); handler.removeCallbacks(rot); saverBox.visibility = View.GONE } else reset() } })
+                  it.prepare(); it.play()
+                }
+              } else {
+                val w = WebView(this); root.addView(w, FrameLayout.LayoutParams(-1,-1))
+                w.settings.apply{ javaScriptEnabled=true; domStorageEnabled=true; mediaPlaybackRequiresUserGesture=false; mixedContentMode=WebSettings.MIXED_CONTENT_ALWAYS_ALLOW }
+                w.webChromeClient = WebChromeClient(); w.webViewClient = WebViewClient()
+                w.loadUrl("https://vidsrc." + "xyz/embed/movie/" + intent.getIntExtra("ID",0))
+                reset()
+              }
+              hudText = TextView(this).apply{ setTextColor(Color.parseColor("#00E5FF")); setBackgroundColor(Color.parseColor("#990F111A")); textSize = 15f; setPadding(24,12,24,12) }
+              root.addView(hudText, FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.END).apply{ setMargins(0,24,32,0) })
+              val title = intent.getStringExtra("TITLE") ?: ""
+              if(title.isNotEmpty()){
+                val info = TextView(this).apply{ text = title; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#990F111A")); textSize = 14f; setPadding(24,12,24,12) }
+                root.addView(info, FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.START).apply{ setMargins(32,24,0,0) })
+              }
+              saverBox = FrameLayout(this).apply{ setBackgroundColor(Color.BLACK); visibility = View.GONE }
+              saverImg = ImageView(this).apply{ scaleType = ImageView.ScaleType.CENTER_CROP }; saverBox.addView(saverImg, FrameLayout.LayoutParams(-1,-1))
+              saverBox.addView(View(this).apply{ setBackgroundColor(Color.parseColor("#66000000")) }, FrameLayout.LayoutParams(-1,-1))
+              saverTitle = TextView(this).apply{ setTextColor(Color.WHITE); textSize = 24f; setPadding(40,0,40,40) }; saverBox.addView(saverTitle, FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.START))
+              saverClock = TextView(this).apply{ setTextColor(Color.parseColor("#00E5FF")); textSize = 26f; setPadding(40,0,40,40) }; saverBox.addView(saverClock, FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM or Gravity.END))
+              root.addView(saverBox, FrameLayout.LayoutParams(-1,-1))
+              setContentView(root); handler.post(clockTask)
+              CoroutineScope(Dispatchers.IO).launch{
+                try{
+                  val wu = "https://api." + "https://open-meteo.com"
+                  val cw = JSONObject(OkHttpClient().newCall(Request.Builder().url(wu).build()).execute().body?.string() ?: "{}").optJSONObject("current_weather")
+                  val tp = cw?.optDouble("temperature"); if(tp != null){ weatherStr = (if(tp>0) "+" else "") + tp.toInt() + "°C"; withContext(Dispatchers.Main){ handler.post(clockTask) } }
+                }catch(_:Exception){}
+              }
+              CoroutineScope(Dispatchers.IO).launch{
+                try{
+                  val pu = "https://api." + "themoviedb.org/3/trending/movie/week?api_key=235e9d68690d15fb7e663fff41f87b9d&language=ru-RU"
+                  val ib = "https://image." + "tmdb.org/t/p/w1280"
+                  val arr = JSONObject(OkHttpClient().newCall(Request.Builder().url(pu).build()).execute().body?.string() ?: "{}").optJSONArray("results") ?: return@launch
+                  for(i in 0 until arr.length()){ val o=arr.getJSONObject(i); val bp=o.optString("backdrop_path",""); if(bp.isNotEmpty() && bp!="null") posters.add(Pair(ib+bp, o.optString("title",""))) }
+                }catch(_:Exception){}
+              }
+            }
+            override fun onDestroy(){ super.onDestroy(); handler.removeCallbacksAndMessages(null); player?.release() }
+          }
+          EOF
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
