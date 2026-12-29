@@ -82,3 +82,106 @@ class PlayerActivity:AppCompatActivity(){
   }
   override fun onDestroy(){super.onDestroy();hd.removeCallbacksAndMessages(null);pl?.release()}
 }''')
+open("app/src/main/java/com/uzkino/app/MainActivity.kt","w").write('''package com.uzkino.app
+import android.app.AlertDialog
+import android.content.*
+import android.content.res.Configuration
+import android.net.Uri
+import android.os.Bundle
+import android.view.*
+import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.*
+import com.bumptech.glide.Glide
+import kotlinx.coroutines.*
+import okhttp3.*
+import org.json.*
+import java.net.URLEncoder
+import java.util.*
+
+data class MediaItem(val id:Int,val title:String,val sub:String,val rating:String,val img:String,val streamUrl:String,val type:String)
+
+class MainActivity:AppCompatActivity(){
+  private val allItems=mutableListOf<MediaItem>()
+  private val shownItems=mutableListOf<MediaItem>()
+  private lateinit var adapter:MediaAdapter
+  private var isUz=true; private var curTab="movie"
+  private lateinit var tM:TextView; private lateinit var tS:TextView; private lateinit var tC:TextView; private lateinit var tI:TextView
+
+  private val pickFile=registerForActivityResult(ActivityResultContracts.GetContent()){uri:Uri?->
+    uri?.let{try{val t=contentResolver.openInputStream(it)?.bufferedReader()?.readText()?:"";if(t.isNotEmpty()){getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u",t).apply();if(curTab=="iptv")parseM3u(t)}}catch(_:Exception){}}
+  }
+
+  override fun onCreate(s:Bundle?){
+    super.onCreate(s); TorrManager.start(this); setContentView(R.layout.activity_main)
+    isUz=getSharedPreferences("uzkino",MODE_PRIVATE).getBoolean("uz",true)
+    val rv=findViewById<RecyclerView>(R.id.recyclerView)
+    rv.layoutManager=GridLayoutManager(this,if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE)5 else 2)
+    adapter=MediaAdapter(shownItems){it->if(it.type=="iptv")openP(it.id,it.title,it.streamUrl,true)else searchT(it)}
+    rv.adapter=adapter
+    tM=findViewById(R.id.tabMovies); tS=findViewById(R.id.tabSeries); tC=findViewById(R.id.tabCartoons); tI=findViewById(R.id.tabIptv)
+    tM.setOnClickListener{sel("movie")}; tS.setOnClickListener{sel("tv")}; tC.setOnClickListener{sel("cartoon")}; tI.setOnClickListener{sel("iptv")}
+    findViewById<TextView>(R.id.btnSearch).setOnClickListener{askSearch()}
+    findViewById<TextView>(R.id.btnSettings).setOnClickListener{askSettings()}
+    updLang(); sel("movie")
+  }
+  private fun updLang(){tM.text=if(isUz)"Фильмлар"else"Фильмы";tS.text=if(isUz)"Сериаллар"else"Сериалы";tC.text=if(isUz)"Мультфильм"else"Мультфильмы"}
+  private fun sel(t:String){
+    curTab=t
+    listOf(tM to "movie",tS to "tv",tC to "cartoon",tI to "iptv").forEach{(v,k)->v.isSelected=(k==t);v.setTextColor(if(k==t)0xFF0B0E17.toInt()else 0xFFFFFFFF.toInt())}
+    if(t=="iptv"){val sv=getSharedPreferences("uzkino",MODE_PRIVATE).getString("m3u","")?:"";if(sv.isNotEmpty())parseM3u(sv)else askSettings()}
+    else load(t,"")
+  }
+  private fun askSearch(){
+    val inp=EditText(this); AlertDialog.Builder(this).setTitle(if(isUz)"Қидирув"else"Поиск").setView(inp).setPositiveButton("OK"){_,_->
+      val q=inp.text.toString().trim()
+      if(curTab=="iptv"){shownItems.clear();shownItems.addAll(if(q.isEmpty())allItems else allItems.filter{it.title.contains(q,true)});adapter.notifyDataSetChanged()}
+      else load(curTab,q)
+    }.show()
+  }
+  private fun askSettings(){
+    val o=if(isUz)arrayOf("🌐 Тил: Ўзбек / Рус","📺 IPTV: M3U URL","📁 IPTV: M3U Файл")else arrayOf("🌐 Язык: Рус / Узб","📺 IPTV: M3U URL","📁 IPTV: M3U Файл")
+    AlertDialog.Builder(this).setTitle(if(isUz)"Созламалар"else"Настройки").setItems(o){_,w->
+      if(w==0){isUz=!isUz;getSharedPreferences("uzkino",MODE_PRIVATE).edit().putBoolean("uz",isUz).apply();updLang();sel(curTab)}
+      else if(w==1){val inp=EditText(this);AlertDialog.Builder(this).setTitle("URL").setView(inp).setPositiveButton("OK"){_,_->dlM3u(inp.text.toString().trim())}.show()}
+      else pickFile.launch("*/*")
+    }.show()
+  }
+  private fun openP(id:Int,t:String,u:String,tv:Boolean){startActivity(Intent(this,PlayerActivity::class.java).putExtra("ID",id).putExtra("TITLE",t).putExtra("URL",u).putExtra("ISTV",tv))}
+  private fun searchT(it:MediaItem){
+    Toast.makeText(this,"...",Toast.LENGTH_SHORT).show()
+    CoroutineScope(Dispatchers.IO).launch{
+      val ts=mutableListOf("▶ Онлайн плеер"); val ms=mutableListOf("")
+      try{
+        val obj=JSONObject(OkHttpClient().newCall(Request.Builder().url(Config.JP+URLEncoder.encode(it.title,"UTF-8")).build()).execute().body?.string()?:"{}")
+        val ks=obj.keys(); while(ks.hasNext()){val a=obj.optJSONArray(ks.next())?:continue;for(i in 0 until minOf(a.length(),8)){val o=a.getJSONObject(i);val m=o.optString("Magnet","");if(m.startsWith("magnet:")){ts.add("[${o.optString("Seeds","0")}▲] ${o.optString("Name","")}");ms.add(m)}}}
+      }catch(_:Exception){}
+      withContext(Dispatchers.Main){AlertDialog.Builder(this@MainActivity).setTitle(it.title).setItems(ts.toTypedArray()){_,w->if(w==0)openP(it.id,it.title,"",false)else openP(it.id,it.title,Config.TS+URLEncoder.encode(ms[w],"UTF-8")+"&index=1&play",true)}.show()}
+    }
+  }
+  private fun dlM3u(u:String){CoroutineScope(Dispatchers.IO).launch{try{val t=OkHttpClient().newCall(Request.Builder().url(u).build()).execute().body?.string()?:"";if(t.isNotEmpty()){getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u",t).apply();withContext(Dispatchers.Main){if(curTab=="iptv")parseM3u(t)}}}catch(_:Exception){}}}
+  private fun parseM3u(t:String){
+    val l=mutableListOf<MediaItem>();var n="TV"
+    for(ln in t.lines()){val s=ln.trim();if(s.startsWith("#EXTINF:"))n=s.substringAfterLast(",").trim()else if(s.startsWith("http")){l.add(MediaItem(0,n,"LIVE TV","LIVE","",s,"iptv"));n="TV"}}
+    allItems.clear();allItems.addAll(l);shownItems.clear();shownItems.addAll(l);adapter.notifyDataSetChanged()
+  }
+  private fun load(tp:String,q:String){
+    val lg=if(isUz)"uz-UZ"else"ru-RU"
+    val u=when{q.isNotEmpty()&&tp=="tv"->"${Config.U1}/search/tv?api_key=${Config.KEY}&language=$lg&query="+URLEncoder.encode(q,"UTF-8");q.isNotEmpty()->"${Config.U1}/search/movie?api_key=${Config.KEY}&language=$lg&query="+URLEncoder.encode(q,"UTF-8");tp=="tv"->"${Config.U1}/trending/tv/week?api_key=${Config.KEY}&language=$lg";tp=="cartoon"->"${Config.U1}/discover/movie?api_key=${Config.KEY}&language=$lg&with_genres=16&sort_by=popularity.desc";else->"${Config.U1}/trending/movie/week?api_key=${Config.KEY}&language=$lg"}
+    CoroutineScope(Dispatchers.IO).launch{
+      try{
+        val a=JSONObject(OkHttpClient().newCall(Request.Builder().url(u).build()).execute().body?.string()?:"{}").optJSONArray("results")?:return@launch
+        val l=mutableListOf<MediaItem>()
+        for(i in 0 until a.length()){val o=a.getJSONObject(i);val p=o.optString("poster_path","");val tt=o.optString("title",o.optString("name",""));val dt=o.optString("release_date",o.optString("first_air_date",""));val v=String.format(Locale.US,"%.1f",o.optDouble("vote_average",0.0));if(p.isNotEmpty()&&p!="null")l.add(MediaItem(o.getInt("id"),tt,if(dt.length>=4)dt.substring(0,4)else"","★ $v",Config.U2+p,"",tp))}
+        withContext(Dispatchers.Main){allItems.clear();allItems.addAll(l);shownItems.clear();shownItems.addAll(l);adapter.notifyDataSetChanged()}
+      }catch(_:Exception){}
+    }
+  }
+}
+class MediaAdapter(private val l:List<MediaItem>,private val c:(MediaItem)->Unit):RecyclerView.Adapter<MediaAdapter.VH>(){
+  class VH(v:View):RecyclerView.ViewHolder(v){val p:ImageView=v.findViewById(R.id.posterImage);val r:TextView=v.findViewById(R.id.ratingBadge);val t:TextView=v.findViewById(R.id.titleText);val y:TextView=v.findViewById(R.id.yearText)}
+  override fun onCreateViewHolder(p:ViewGroup,t:Int)=VH(LayoutInflater.from(p.context).inflate(R.layout.item_movie,p,false))
+  override fun onBindViewHolder(h:VH,i:Int){val m=l[i];h.t.text=m.title;h.y.text=m.sub;h.r.text=m.rating;if(m.img.isNotEmpty())Glide.with(h.itemView).load(m.img).into(h.p)else h.p.setImageResource(R.drawable.ic_uzkino);h.itemView.setOnFocusChangeListener{v,f->v.animate().scaleX(if(f)1.06f else 1f).scaleY(if(f)1.06f else 1f).setDuration(150).start()};h.itemView.setOnClickListener{c(m)}}
+  override fun getItemCount()=l.size
+}''')
