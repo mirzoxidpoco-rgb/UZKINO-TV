@@ -1,6 +1,10 @@
 import os
 
 API_KEY = "235e9d68690d15fb7e663fff41f87b9d"
+TMDB_API = "https://" + "api.themoviedb.org/3"
+TMDB_IMG = "https://" + "image.tmdb.org/t/p/w500"
+BALANCER = "https://" + "vidsrc.xyz/embed/movie/"
+XMLNS = "http://" + "https://android.com"
 
 files = {
     "settings.gradle": """
@@ -62,8 +66,8 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 }
 """,
-    "app/src/main/AndroidManifest.xml": """<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
+    "app/src/main/AndroidManifest.xml": f"""<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="{XMLNS}">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -91,8 +95,8 @@ dependencies {
     </application>
 </manifest>
 """,
-    "app/src/main/res/drawable/card_bg.xml": """<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://android.com">
+    "app/src/main/res/drawable/card_bg.xml": f"""<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="{XMLNS}">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <solid android:color="#252836"/>
@@ -108,8 +112,8 @@ dependencies {
     </item>
 </selector>
 """,
-    "app/src/main/res/layout/activity_main.xml": """<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://android.com"
+    "app/src/main/res/layout/activity_main.xml": f"""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="{XMLNS}"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -152,8 +156,8 @@ dependencies {
         android:layout_height="match_parent"/>
 </LinearLayout>
 """,
-    "app/src/main/res/layout/item_movie.xml": """<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://android.com"
+    "app/src/main/res/layout/item_movie.xml": f"""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="{XMLNS}"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -215,6 +219,8 @@ data class Movie(val id: Int, val title: String, val year: String, val poster: S
 
 class MainActivity : AppCompatActivity() {{
     private val apiKey = "{API_KEY}"
+    private val baseUrl = "{TMDB_API}"
+    private val imgBase = "{TMDB_IMG}"
     private val client = OkHttpClient()
     private val movies = mutableListOf<Movie>()
     private lateinit var adapter: MovieAdapter
@@ -249,12 +255,12 @@ class MainActivity : AppCompatActivity() {{
     }}
 
     private fun loadTrending() {{
-        fetchMovies("https://themoviedb.org")
+        fetchMovies("$baseUrl/trending/movie/week?api_key=$apiKey&language=ru-RU")
     }}
 
     private fun searchMovies(query: String) {{
         val encoded = URLEncoder.encode(query, "UTF-8")
-        fetchMovies("https://themoviedb.org")
+        fetchMovies("$baseUrl/search/movie?api_key=$apiKey&language=ru-RU&query=$encoded")
     }}
 
     private fun fetchMovies(url: String) {{
@@ -270,4 +276,3 @@ class MainActivity : AppCompatActivity() {{
                     val id = obj.getInt("id")
                     val title = obj.optString("title", "Кино")
                     val date = obj.optString("release_date", "")
-                    val year = if (date.length >= 4) date.substring(0, 4) else ""
