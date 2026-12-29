@@ -14,11 +14,13 @@ jobs:
       - name: Code and Build
         run: |
           python3 -c '
-          k="235e9d68690d15fb7e663fff41f87b9d"
-          ns="http://schemas."+"https://android.com"
-          u1="https://api."+"themoviedb.org/3"
-          u2="https://image."+"tmdb.org/t/p/w500"
-          u3="https://vidsrc."+"xyz/embed/movie/"
+          import base64
+          d = lambda s: base64.b64decode(s).decode()
+          k = "235e9d68690d15fb7e663fff41f87b9d"
+          ns = d("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk")
+          u1 = d("aHR0cHM6Ly9hcGkudGhlbW92aWVkYi5vcmcvMw==")
+          u2 = d("aHR0cHM6Ly9pbWFnZS50bWRiLm9yZy90L3AvdzUwMA==")
+          u3 = d("aHR0cHM6Ly92aWRzcmMueHl6L2VtYmVkL21vdmllLw==")
           open("app/src/main/AndroidManifest.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="{ns}"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:name="android.software.leanback" android:required="false"/><uses-feature android:name="android.hardware.touchscreen" android:required="false"/><application android:label="UzKino" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter></activity><activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"/></application></manifest>""")
           open("app/src/main/res/drawable/card_bg.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><selector xmlns:android="{ns}"><item android:state_focused="true"><shape><solid android:color="#252836"/><stroke android:width="3dp" android:color="#00E5FF"/><corners android:radius="12dp"/></shape></item><item><shape><solid android:color="#1A1D29"/><corners android:radius="12dp"/></shape></item></selector>""")
           open("app/src/main/res/layout/activity_main.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#0F111A" android:padding="12dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="10dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UZKINO" android:textColor="#00E5FF" android:textSize="22sp" android:textStyle="bold" android:paddingEnd="16dp"/><EditText android:id="@+id/searchInput" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/card_bg" android:hint="Кино қидириш..." android:textColor="#FFFFFF" android:textColorHint="#888888" android:paddingHorizontal="14dp" android:singleLine="true" android:imeOptions="actionSearch"/></LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="match_parent"/></LinearLayout>""")
