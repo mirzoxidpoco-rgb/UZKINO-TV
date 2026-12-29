@@ -267,5 +267,6 @@ class MediaAdapter(private val l:List<MediaItem>,private val c:(MediaItem)->Unit
 }''')
 
 
+
 os.system("curl -Ls https://github.com" + "/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm64 -o app/src/main/jniLibs/arm64-v8a/libtorrserver.so")
 os.system("curl -Ls https://github.com" + "/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm7 -o app/src/main/jniLibs/armeabi-v7a/libtorrserver.so")
