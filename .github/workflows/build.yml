@@ -6,66 +6,97 @@ jobs:
     steps:
       - name: Setup
         run: |
-          mkdir -p app/src/main/java/com/uzkino/app app/src/main/res/layout app/src/main/res/drawable
+          mkdir -p app/src/main/java/com/uzkino/app app/src/main/res/layout app/src/main/res/drawable app/src/main/res/mipmap-anydpi-v26
           printf 'pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS);repositories{google();mavenCentral()}}\nrootProject.name="UzKino"\ninclude ":app"\n' > settings.gradle
           printf 'plugins{id "com.android.application" version "8.2.2" apply false;id "org.jetbrains.kotlin.android" version "1.9.22" apply false}\n' > build.gradle
           printf 'org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\n' > gradle.properties
-          printf 'plugins{id "com.android.application";id "org.jetbrains.kotlin.android"}\nandroid{namespace "com.uzkino.app";compileSdk 34;defaultConfig{applicationId "com.uzkino.app";minSdk 21;targetSdk 34;versionCode 1;versionName "1.0"};compileOptions{sourceCompatibility JavaVersion.VERSION_1_8;targetCompatibility JavaVersion.VERSION_1_8};kotlinOptions{jvmTarget="1.8"}}\ndependencies{implementation "androidx.core:core-ktx:1.12.0";implementation "androidx.appcompat:appcompat:1.6.1";implementation "androidx.recyclerview:recyclerview:1.3.2";implementation "com.github.bumptech.glide:glide:4.16.0";implementation "com.squareup.okhttp3:okhttp:4.12.0";implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"}\n' > app/build.gradle
+          printf 'plugins{id "com.android.application";id "org.jetbrains.kotlin.android"}\nandroid{namespace "com.uzkino.app";compileSdk 34;defaultConfig{applicationId "com.uzkino.app";minSdk 21;targetSdk 34;versionCode 1;versionName "1.0"};compileOptions{sourceCompatibility JavaVersion.VERSION_1_8;targetCompatibility JavaVersion.VERSION_1_8};kotlinOptions{jvmTarget="1.8"}}\ndependencies{implementation "androidx.core:core-ktx:1.12.0";implementation "androidx.appcompat:appcompat:1.6.1";implementation "androidx.recyclerview:recyclerview:1.3.2";implementation "com.github.bumptech.glide:glide:4.16.0";implementation "com.squareup.okhttp3:okhttp:4.12.0";implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3";implementation "androidx.media3:media3-exoplayer:1.2.1";implementation "androidx.media3:media3-exoplayer-hls:1.2.1";implementation "androidx.media3:media3-ui:1.2.1"}\n' > app/build.gradle
       - name: Code and Build
         run: |
           python3 -c '
           import base64
           d = lambda s: base64.b64decode(s).decode()
-          k = "235e9d68690d15fb7e663fff41f87b9d"
           ns = d("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk")
           u1 = d("aHR0cHM6Ly9hcGkudGhlbW92aWVkYi5vcmcvMw==")
           u2 = d("aHR0cHM6Ly9pbWFnZS50bWRiLm9yZy90L3AvdzUwMA==")
+          ub = d("aHR0cHM6Ly9pbWFnZS50bWRiLm9yZy90L3AvdzEyODA=")
           u3 = d("aHR0cHM6Ly92aWRzcmMueHl6L2VtYmVkL21vdmllLw==")
-          open("app/src/main/AndroidManifest.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="{ns}"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:name="android.software.leanback" android:required="false"/><uses-feature android:name="android.hardware.touchscreen" android:required="false"/><application android:label="UzKino" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter></activity><activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"/></application></manifest>""")
+          uw = d("aHR0cHM6Ly9hcGkub3Blbi1tZXRlby5jb20vdjEvZm9yZWNhc3Q/bGF0aXR1ZGU9MzkuNTUmc291cmNlPWJlc3RfbWF0Y2gmbG9uZ2l0dWRlPTY0LjU1JmN1cnJlbnRfd2VhdGhlcj10cnVl")
+          k = "235e9d68690d15fb7e663fff41f87b9d"
+
+          open("app/src/main/res/drawable/ic_uzkino.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#0F111A" android:pathData="M0,0h108v108h-108z"/><path android:fillColor="#00E5FF" android:pathData="M34,32 L42,32 L42,58 C42,66 47,70 54,70 C61,70 66,66 66,58 L66,32 L74,32 L74,58 C74,71 66,78 54,78 C42,78 34,71 34,58 Z"/><path android:fillColor="#00E5FF" android:pathData="M49,42 L63,50 L49,58 Z"/></vector>""")
+          open("app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="{ns}"><background android:drawable="@drawable/ic_uzkino"/><foreground android:drawable="@drawable/ic_uzkino"/></adaptive-icon>""")
+          open("app/src/main/AndroidManifest.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="{ns}"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:name="android.software.leanback" android:required="false"/><uses-feature android:name="android.hardware.touchscreen" android:required="false"/><application android:label="UzKino" android:icon="@mipmap/ic_launcher" android:theme="@style/Theme.AppCompat.NoActionBar" android:usesCleartextTraffic="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter></activity><activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"/></application></manifest>""")
           open("app/src/main/res/drawable/card_bg.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><selector xmlns:android="{ns}"><item android:state_focused="true"><shape><solid android:color="#252836"/><stroke android:width="3dp" android:color="#00E5FF"/><corners android:radius="12dp"/></shape></item><item><shape><solid android:color="#1A1D29"/><corners android:radius="12dp"/></shape></item></selector>""")
-          open("app/src/main/res/layout/activity_main.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#0F111A" android:padding="12dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="10dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UZKINO" android:textColor="#00E5FF" android:textSize="22sp" android:textStyle="bold" android:paddingEnd="16dp"/><EditText android:id="@+id/searchInput" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/card_bg" android:hint="Кино қидириш..." android:textColor="#FFFFFF" android:textColorHint="#888888" android:paddingHorizontal="14dp" android:singleLine="true" android:imeOptions="actionSearch"/></LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="match_parent"/></LinearLayout>""")
-          open("app/src/main/res/layout/item_movie.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="6dp" android:layout_margin="6dp" android:focusable="true" android:clickable="true"><ImageView android:id="@+id/posterImage" android:layout_width="match_parent" android:layout_height="210dp" android:scaleType="centerCrop" android:background="#252836"/><TextView android:id="@+id/titleText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:paddingTop="6dp"/><TextView android:id="@+id/yearText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#00E5FF" android:textSize="12sp"/></LinearLayout>""")
-          open("app/src/main/java/com/uzkino/app/MainActivity.kt","w").write(f"""package com.uzkino.app
-          import android.content.*; import android.content.res.Configuration; import android.os.Bundle; import android.view.*; import android.view.inputmethod.EditorInfo; import android.widget.*; import androidx.appcompat.app.AppCompatActivity; import androidx.recyclerview.widget.*; import com.bumptech.glide.Glide; import kotlinx.coroutines.*; import okhttp3.*; import org.json.JSONObject; import java.net.URLEncoder
-          data class Movie(val id:Int,val title:String,val year:String,val poster:String)
-          class MainActivity:AppCompatActivity(){{
-            private val movies=mutableListOf<Movie>(); private lateinit var adapter:MovieAdapter
-            override fun onCreate(s:Bundle?){{
-              super.onCreate(s); setContentView(R.layout.activity_main)
-              val rv=findViewById<RecyclerView>(R.id.recyclerView)
-              rv.layoutManager=GridLayoutManager(this,if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE)5 else 2)
-              adapter=MovieAdapter(movies){{startActivity(Intent(this,PlayerActivity::class.java).putExtra("ID",it.id))}}
-              rv.adapter=adapter
-              findViewById<EditText>(R.id.searchInput).setOnEditorActionListener{{v,id,_->if(id==EditorInfo.IME_ACTION_SEARCH){{val q=v.text.toString().trim();load(if(q.isNotEmpty())"{u1}/search/movie?api_key={k}&language=ru-RU&query="+URLEncoder.encode(q,"UTF-8")else"{u1}/trending/movie/week?api_key={k}&language=ru-RU");true}}else false}}
-              load("{u1}/trending/movie/week?api_key={k}&language=ru-RU")
-            }}
-            private fun load(url:String){{CoroutineScope(Dispatchers.IO).launch{{try{{val res=OkHttpClient().newCall(Request.Builder().url(url).build()).execute();val arr=JSONObject(res.body?.string()?:"{{}}").optJSONArray("results")?:return@launch;val list=mutableListOf<Movie>();for(i in 0 until arr.length()){{val o=arr.getJSONObject(i);val p=o.optString("poster_path","");val dt=o.optString("release_date","");val yr=if(dt.length>=4)dt.substring(0,4)else"";if(p.isNotEmpty()&&p!="null")list.add(Movie(o.getInt("id"),o.optString("title",""),yr,"{u2}$p"))}};withContext(Dispatchers.Main){{movies.clear();movies.addAll(list);adapter.notifyDataSetChanged()}}}}catch(_:Exception){{}}}}}}
-          }}
-          class MovieAdapter(private val list:List<Movie>,private val click:(Movie)->Unit):RecyclerView.Adapter<MovieAdapter.VH>(){{
-            class VH(v:View):RecyclerView.ViewHolder(v){{val p:ImageView=v.findViewById(R.id.posterImage);val t:TextView=v.findViewById(R.id.titleText);val y:TextView=v.findViewById(R.id.yearText)}}
-            override fun onCreateViewHolder(p:ViewGroup,t:Int)=VH(LayoutInflater.from(p.context).inflate(R.layout.item_movie,p,false))
-            override fun onBindViewHolder(h:VH,i:Int){{val m=list[i];h.t.text=m.title;h.y.text=m.year;Glide.with(h.itemView).load(m.poster).into(h.p);h.itemView.setOnClickListener{{click(m)}}}}
-            override fun getItemCount()=list.size
-          }}""")
-          open("app/src/main/java/com/uzkino/app/PlayerActivity.kt","w").write(f"""package com.uzkino.app
-          import android.os.Bundle; import android.view.View; import android.webkit.*; import androidx.appcompat.app.AppCompatActivity
-          class PlayerActivity:AppCompatActivity(){{
-            override fun onCreate(s:Bundle?){{
-              super.onCreate(s); window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-              val w=WebView(this); setContentView(w); w.settings.apply{{javaScriptEnabled=true;domStorageEnabled=true;mediaPlaybackRequiresUserGesture=false;mixedContentMode=WebSettings.MIXED_CONTENT_ALWAYS_ALLOW}}
-              w.webChromeClient=WebChromeClient(); w.webViewClient=WebViewClient(); w.loadUrl("{u3}"+intent.getIntExtra("ID",0))
-            }}
-          }}""")
-          '
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.5'
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: UzKino-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          open("app/src/main/res/layout/activity_main.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#0F111A" android:padding="10dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="8dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UZKINO" android:textColor="#00E5FF" android:textSize="18sp" android:textStyle="bold" android:paddingEnd="8dp"/><TextView android:id="@+id/tabMovies" android:layout_width="wrap_content" android:layout_height="38dp" android:background="@drawable/card_bg" android:gravity="center" android:paddingHorizontal="12dp" android:text="Кино" android:textColor="#00E5FF" android:textStyle="bold" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/tabIptv" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="6dp" android:background="@drawable/card_bg" android:gravity="center" android:paddingHorizontal="12dp" android:text="IPTV" android:textColor="#FFFFFF" android:textStyle="bold" android:focusable="true" android:clickable="true"/><EditText android:id="@+id/searchInput" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginStart="8dp" android:background="@drawable/card_bg" android:hint="Қидириш..." android:textColor="#FFFFFF" android:textColorHint="#888888" android:paddingHorizontal="10dp" android:singleLine="true" android:imeOptions="actionSearch"/><TextView android:id="@+id/btnPlaylist" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="6dp" android:background="@drawable/card_bg" android:gravity="center" android:paddingHorizontal="10dp" android:text="+M3U/EPG" android:textColor="#00E5FF" android:textStyle="bold" android:visibility="gone" android:focusable="true" android:clickable="true"/><TextView android:id="@+id/langBtn" android:layout_width="wrap_content" android:layout_height="38dp" android:layout_marginStart="6dp" android:background="@drawable/card_bg" android:gravity="center" android:paddingHorizontal="10dp" android:text="UZ" android:textColor="#00E5FF" android:textStyle="bold" android:focusable="true" android:clickable="true"/></LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="match_parent"/></LinearLayout>""")
+          open("app/src/main/res/layout/item_movie.xml","w").write(f"""<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="{ns}" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="6dp" android:layout_margin="5dp" android:focusable="true" android:clickable="true"><ImageView android:id="@+id/posterImage" android:layout_width="match_parent" android:layout_height="185dp" android:scaleType="centerCrop" android:background="#252836"/><TextView android:id="@+id/titleText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:paddingTop="5dp"/><TextView android:id="@+id/yearText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#00E5FF" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/></LinearLayout>""")
+
+          kt1 = """package com.uzkino.app
+          import android.app.AlertDialog
+          import android.content.*
+          import android.content.res.Configuration
+          import android.net.Uri
+          import android.os.Bundle
+          import android.view.*
+          import android.view.inputmethod.EditorInfo
+          import android.widget.*
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.recyclerview.widget.*
+          import com.bumptech.glide.Glide
+          import kotlinx.coroutines.*
+          import okhttp3.*
+          import org.json.JSONObject
+          import org.xmlpull.v1.XmlPullParser
+          import org.xmlpull.v1.XmlPullParserFactory
+          import java.io.StringReader
+          import java.net.URLEncoder
+          import java.text.SimpleDateFormat
+          import java.util.*
+          import java.util.zip.GZIPInputStream
+
+          data class MediaItem(val id:Int, val title:String, val sub:String, val img:String, val streamUrl:String, val isTv:Boolean, val tvgId:String="")
+
+          class MainActivity:AppCompatActivity(){
+            private val apiKey = "%s"
+            private val u1 = "%s"
+            private val u2 = "%s"
+            private val allItems = mutableListOf<MediaItem>()
+            private val shownItems = mutableListOf<MediaItem>()
+            private val epgNow = mutableMapOf<String, String>()
+            private lateinit var adapter:MediaAdapter
+            private var isUz = true
+            private var isIptv = false
+
+            private val pickFile = registerForActivityResult(ActivityResultContracts.GetContent()){ uri:Uri? ->
+              uri?.let{
+                try{
+                  val text = contentResolver.openInputStream(it)?.bufferedReader()?.readText() ?: ""
+                  if(text.isNotEmpty()){
+                    getSharedPreferences("uzkino",MODE_PRIVATE).edit().putString("m3u_data",text).apply()
+                    parseM3u(text)
+                  }
+                }catch(_:Exception){}
+              }
+            }
+
+            override fun onCreate(s:Bundle?){
+              super.onCreate(s)
+              setContentView(R.layout.activity_main)
+              val rv = findViewById<RecyclerView>(R.id.recyclerView)
+              rv.layoutManager = GridLayoutManager(this, if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE) 5 else 2)
+              adapter = MediaAdapter(shownItems){ item ->
+                val i = Intent(this,PlayerActivity::class.java)
+                i.putExtra("ID",item.id)
+                i.putExtra("TITLE",item.title)
+                i.putExtra("EPG",item.sub)
+                i.putExtra("URL",item.streamUrl)
+                i.putExtra("ISTV",item.isTv)
+                startActivity(i)
+              }
+              rv.adapter = adapter
+
+              val tabMovies = findViewById<TextView>(R.id.tabMovies)
+              val tabIptv = findViewById<TextView>(R.id.tabIptv)
+              val btnPlaylist = findViewById<TextView>(R.id.btnPlaylist)
+              val search = findViewById<EditText>(R.id.searchInput)
