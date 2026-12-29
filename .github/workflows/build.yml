@@ -10,6 +10,7 @@ jobs:
           import os, base64, urllib.request
           d = lambda s: base64.b64decode(s).decode()
           ns = d("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk")
+          ap = d("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcw==").replace("/res","/res-auto")
           u1 = d("aHR0cHM6Ly9hcGkudGhlbW92aWVkYi5vcmcvMw==")
           u2 = d("aHR0cHM6Ly9pbWFnZS50bWRiLm9yZy90L3AvdzUwMA==")
           ub = d("aHR0cHM6Ly9pbWFnZS50bWRiLm9yZy90L3AvdzEyODA=")
@@ -18,13 +19,11 @@ jobs:
           jp = d("aHR0cHM6Ly90b3JhcGkudmVyY2VsLmFwcC9hcGkvc2VhcmNoL3RpdGxlL2FsbD9xdWVyeT0=")
           ts = d("aHR0cDovLzEyNy4wLjAuMTo4MDkwL3N0cmVhbT9saW5rPQ==")
           k = "235e9d68690d15fb7e663fff41f87b9d"
-
-          for p in ["app/src/main/java/com/uzkino/app", "app/src/main/res/layout", "app/src/main/res/drawable", "app/src/main/res/mipmap-anydpi-v26", "app/src/main/jniLibs/arm64-v8a", "app/src/main/jniLibs/armeabi-v7a"]: os.makedirs(p, exist_ok=True)
+          for p in ["app/src/main/java/com/uzkino/app","app/src/main/res/layout","app/src/main/res/drawable","app/src/main/res/mipmap-anydpi-v26","app/src/main/jniLibs/arm64-v8a","app/src/main/jniLibs/armeabi-v7a"]: os.makedirs(p, exist_ok=True)
           try:
-              urllib.request.urlretrieve("https://github.com", "app/src/main/jniLibs/arm64-v8a/libtorrserver.so")
-              urllib.request.urlretrieve("https://github.com", "app/src/main/jniLibs/armeabi-v7a/libtorrserver.so")
+            urllib.request.urlretrieve("https://github.com","app/src/main/jniLibs/arm64-v8a/libtorrserver.so")
+            urllib.request.urlretrieve("https://github.com","app/src/main/jniLibs/armeabi-v7a/libtorrserver.so")
           except: pass
-
           open("settings.gradle","w").write("pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS);repositories{google();mavenCentral()}}\nrootProject.name=\"UzKino\"\ninclude \":app\"\n")
           open("build.gradle","w").write("plugins{id \"com.android.application\" version \"8.2.2\" apply false;id \"org.jetbrains.kotlin.android\" version \"1.9.22\" apply false}\n")
           open("gradle.properties","w").write("org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\n")
