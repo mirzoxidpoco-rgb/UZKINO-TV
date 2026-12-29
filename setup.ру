@@ -1,10 +1,9 @@
 import os
 
 API_KEY = "235e9d68690d15fb7e663fff41f87b9d"
-TMDB_API = "https://" + "api.themoviedb.org/3"
-TMDB_IMG = "https://" + "image.tmdb.org/t/p/w500"
-BALANCER = "https://" + "vidsrc.xyz/embed/movie/"
-XMLNS = "http://" + "https://android.com"
+TMDB_API = "https://themoviedb.org"
+TMDB_IMG = "https://tmdb.org"
+BALANCER = "https://vidsrc.xyz"
 
 files = {
     "settings.gradle": """
@@ -66,8 +65,8 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 }
 """,
-    "app/src/main/AndroidManifest.xml": f"""<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="{XMLNS}">
+    "app/src/main/AndroidManifest.xml": """<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://android.com">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -95,8 +94,8 @@ dependencies {
     </application>
 </manifest>
 """,
-    "app/src/main/res/drawable/card_bg.xml": f"""<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="{XMLNS}">
+    "app/src/main/res/drawable/card_bg.xml": """<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://android.com">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <solid android:color="#252836"/>
@@ -112,8 +111,8 @@ dependencies {
     </item>
 </selector>
 """,
-    "app/src/main/res/layout/activity_main.xml": f"""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="{XMLNS}"
+    "app/src/main/res/layout/activity_main.xml": """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://android.com"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -156,8 +155,8 @@ dependencies {
         android:layout_height="match_parent"/>
 </LinearLayout>
 """,
-    "app/src/main/res/layout/item_movie.xml": f"""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="{XMLNS}"
+    "app/src/main/res/layout/item_movie.xml": """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://android.com"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -275,4 +274,3 @@ class MainActivity : AppCompatActivity() {{
                     val obj = results.getJSONObject(i)
                     val id = obj.getInt("id")
                     val title = obj.optString("title", "Кино")
-                    val date = obj.optString("release_date", "")
