@@ -258,7 +258,11 @@ class MainActivity:AppCompatActivity(){
 class MediaAdapter(private val l:List<MediaItem>,private val c:(MediaItem)->Unit):RecyclerView.Adapter<MediaAdapter.VH>(){
   class VH(v:View):RecyclerView.ViewHolder(v){val p:ImageView=v.findViewById(R.id.posterImage);val r:TextView=v.findViewById(R.id.ratingBadge);val t:TextView=v.findViewById(R.id.titleText);val y:TextView=v.findViewById(R.id.yearText)}
   override fun onCreateViewHolder(p:ViewGroup,t:Int)=VH(LayoutInflater.from(p.context).inflate(R.layout.item_movie,p,false))
-  override fun onBindViewHolder(h:VH,i:Int){val m=l[i];h.t.text=m.title;h.y.text=m.sub;h.r.text=m.rating;if(m.img.isNotEmpty())Glide.with(h.itemView).load(m.img).into(h.p)else h.p.setImageResource(R.drawable.ic_uzkino);h.itemView.setOnFocusChangeListener{v,f->v.animate().scaleX(if(f)1.06f else 1f).scaleY(if(f)1.06f else 1f).setDuration(150).start()};h.itemView.setOnClickListener{c(m)}}
+  override fun onBindViewHolder(h:VH,i:Int){val m=l[i];h.t.text=m.title;h.y.text=m.sub;h.r.text=m.rating;if(m.img.isNotEmpty())Glide.with(h.itemView).load(m.img).into(h.p)else h.p.setImageResource(R.drawable.ic_uzkino);h.itemView.setOnClickListener{c(m)}}
+  
+
+
+
   override fun getItemCount()=l.size
 }''')
 os.system("curl -Ls https://github.com" + "/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm64 -o app/src/main/jniLibs/arm64-v8a/libtorrserver.so")
